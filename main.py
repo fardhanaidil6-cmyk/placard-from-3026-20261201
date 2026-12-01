@@ -1,29 +1,42 @@
 #!/usr/bin/env python3
-"""Placard from 3026: Explain a 2026 Household Object to Future Archaeologists.
+"""A museum placard written in 3026 about a household object from 2026.
 
-Writes one deadpan museum wall card — a single sentence from the year
-3026 explaining an ordinary 2026 household object to future
-archaeologists — to /output/entry.txt.
-
-Pure standard library, deterministic, no network, no randomness:
-the same sentence, byte for byte, on every run.
+The program composes one deadpan sentence — the wall card a future
+museum would pin beside a Roomba i7 — and stores it as UTF-8 text in
+/output/entry.txt.  It relies only on the Python standard library and
+contains no clocks, randomness or I/O beyond that single file, so the
+bytes produced never change between runs.
 """
 
-import os
+from pathlib import Path
 
-PLACARD = (
-    "The Roomba i7, a disc that roamed each room at 2am bumping into "
-    "chair legs, was catalogued by early excavators as a domestic pet, "
-    "and its charging dock as the shrine to which it returned each "
-    "night to die."
+# The card is kept as sentence fragments so each clause of the joke can
+# be read on its own; they are joined with single spaces at write time.
+FRAGMENTS = (
+    "The Roomba i7, a disc that roamed each room at 2am",
+    "bumping into chair legs, was catalogued by early excavators",
+    "as a domestic pet, and its charging dock as the shrine",
+    "to which it returned each night to die.",
 )
 
+DESTINATION = Path("/output/entry.txt")
 
-def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(PLACARD)
+
+def placard_sentence() -> str:
+    """Return the full placard text as one sentence."""
+    return " ".join(FRAGMENTS)
+
+
+def write_placard() -> Path:
+    """Write the placard to its destination, creating the folder.
+
+    The text is encoded and written as raw bytes so the file holds
+    exactly the sentence — no trailing newline, no translation.
+    """
+    DESTINATION.parent.mkdir(parents=True, exist_ok=True)
+    DESTINATION.write_bytes(placard_sentence().encode("utf-8"))
+    return DESTINATION
 
 
 if __name__ == "__main__":
-    main()
+    write_placard()
